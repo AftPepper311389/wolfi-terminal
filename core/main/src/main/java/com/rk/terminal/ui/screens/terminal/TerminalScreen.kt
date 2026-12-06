@@ -26,6 +26,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.viewinterop.AndroidView
+import android.widget.VideoView
+import android.net.Uri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.rk.components.compose.preferences.base.PreferenceGroup
@@ -85,7 +88,11 @@ fun TerminalScreen(
 
     LaunchedEffect(isDarkActive) {
         withContext(Dispatchers.IO) {
-            if (context.filesDir.child("background").exists().not()) {
+            if (context.filesDir.child("background.mp4").exists()) {
+                terminalViewModel.videoBackground = true
+                TerminalUtils.hasCustomBackground.value = true
+            } else if (context.filesDir.child("background").exists().not()) {
+                terminalViewModel.videoBackground = false
                 TerminalUtils.darkText.value = !isDarkActive
                 TerminalUtils.hasCustomBackground.value = false
             } else {
@@ -208,23 +215,39 @@ private fun decodeBackground(file: java.io.File, metrics: DisplayMetrics): andro
 
 @Composable
 private fun BackgroundImage(viewModel: TerminalViewModel) {
-    viewModel.bitmap?.let { bitmap ->
-        Image(
-            bitmap = bitmap,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .alpha(viewModel.wallAlpha)
-                .let {
-                    if (viewModel.backgroundBlur > 0f) {
-                        it.blur(viewModel.backgroundBlur.dp)
-                    } else {
-                        it
+    val context = LocalContext.current
+    if (viewModel.videoBackground) {
+        val videoFile = context.filesDir.child("background.mp4")
+        AndroidView(
+            modifier = Modifier.fillMaxSize().alpha(viewModel.wallAlpha),
+            factory = { ctx ->
+                VideoView(ctx).apply {
+                    setVideoURI(Uri.fromFile(videoFile))
+                    setOnPreparedListener { player ->
+                        player.isLooping = true
+                        player.setVolume(0f, 0f)
+                        start()
                     }
                 }
-                .zIndex(-1f)
+            },
+            update = { video -> if (!video.isPlaying) video.start() },
+            onRelease = { video -> video.stopPlayback() }
         )
+    } else {
+        viewModel.bitmap?.let { bitmap ->
+            Image(
+                bitmap = bitmap,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .alpha(viewModel.wallAlpha)
+                    .let {
+                        if (viewModel.backgroundBlur > 0f) it.blur(viewModel.backgroundBlur.dp) else it
+                    }
+                    .zIndex(-1f)
+            )
+        }
     }
 }
 
@@ -257,6 +280,11 @@ private fun AddSessionDialog(
                 title = { Text("Void") },
                 description = { Text(stringResource(strings.void_desc)) },
                 onClick = { onCreateSession(WorkingMode.VOID) }
+            )
+            SettingsCard(
+                title = { Text("Arch Linux ARM") },
+                description = { Text("Official AArch64 rootfs · pacman") },
+                onClick = { onCreateSession(WorkingMode.ARCH) }
             )
             SettingsCard(
                 title = { Text("Android") },

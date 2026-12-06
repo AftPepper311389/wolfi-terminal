@@ -21,4 +21,7 @@ object WorkingMode {
 
     /** Void, downloaded on demand. */
     const val VOID = 4
+
+    /** Official Arch Linux ARM AArch64 rootfs. */
+    const val ARCH = 5
 }

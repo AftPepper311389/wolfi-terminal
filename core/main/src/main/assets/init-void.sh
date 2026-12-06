@@ -2,6 +2,10 @@ set -e  # Exit immediately on Failure
 
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin:/system/bin:/system/xbin
 export HOME=/root
+if [ -n "$DISTRO_MIRROR" ]; then
+    mkdir -p /etc/xbps.d
+    printf 'repository=%s\n' "$DISTRO_MIRROR" > /etc/xbps.d/00-repository-main.conf
+fi
 
 if [ ! -s /etc/resolv.conf ]; then
     echo "nameserver 8.8.8.8" > /etc/resolv.conf

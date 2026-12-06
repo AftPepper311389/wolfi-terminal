@@ -117,6 +117,7 @@ fun Customization(
 
         PreferenceGroup {
             BackgroundSection(terminalViewModel)
+            VideoBackgroundSection(terminalViewModel)
         }
 
         PreferenceGroup {
@@ -399,6 +400,8 @@ private fun BackgroundSection(viewModel: TerminalViewModel) {
                 val name = context.getFileNameFromUri(it).toString()
                 Settings.custom_background_name = name
                 TerminalUtils.hasCustomBackground.value = true
+                context.filesDir.child("background.mp4").delete()
+                viewModel.videoBackground = false
 
                 val bitmap = BitmapFactory.decodeFile(imageFile.absolutePath)
                 bitmap?.let { b ->
@@ -440,6 +443,52 @@ private fun BackgroundSection(viewModel: TerminalViewModel) {
                 }) {
                     Icon(imageVector = Icons.Outlined.Delete, contentDescription = "delete")
                 }
+            }
+        }
+    )
+}
+
+
+@Composable
+private fun VideoBackgroundSection(viewModel: TerminalViewModel) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val videoFile = context.filesDir.child("background.mp4")
+    var videoExists by remember { mutableStateOf(videoFile.exists()) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        scope.launch(Dispatchers.IO) {
+            val copied = runCatching {
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    videoFile.outputStream().use { output -> input.copyTo(output) }
+                } ?: error("Unable to open selected video")
+                true
+            }.getOrDefault(false)
+            withContext(Dispatchers.Main) {
+                if (copied) {
+                    context.filesDir.child("background").delete()
+                    viewModel.bitmap = null
+                    viewModel.videoBackground = true
+                    videoExists = true
+                    TerminalUtils.hasCustomBackground.value = true
+                } else {
+                    android.widget.Toast.makeText(context, "Could not load video", android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+    PreferenceTemplate(
+        modifier = Modifier.clickable { launcher.launch("video/*") },
+        title = { Text("Terminal video background") },
+        description = { Text(if (videoExists) "Looping video · muted" else "Select a local MP4 or supported video") },
+        endWidget = {
+            if (videoExists) {
+                IconButton(onClick = {
+                    videoFile.delete()
+                    videoExists = false
+                    viewModel.videoBackground = false
+                    TerminalUtils.hasCustomBackground.value = context.filesDir.child("background").exists()
+                }) { Icon(Icons.Outlined.Delete, contentDescription = "Remove video background") }
             }
         }
     )

@@ -2,6 +2,8 @@ package com.rk.terminal.ui.screens.terminal
 
 import android.content.Context
 import com.rk.libcommons.alpineDir
+import com.rk.libcommons.archDir
+import com.rk.libcommons.archHomeDir
 import com.rk.libcommons.alpineHomeDir
 import com.rk.libcommons.debianDir
 import com.rk.libcommons.debianHomeDir
@@ -22,6 +24,7 @@ import com.rk.terminal.root.isSuVisible
 import com.rk.terminal.core.WorkingMode
 import com.rk.terminal.rootfs.ExecMode
 import com.rk.terminal.rootfs.Rootfs
+import com.rk.terminal.rootfs.Distro
 import com.termux.terminal.TerminalEmulator
 import com.termux.terminal.TerminalSession
 import com.termux.terminal.TerminalSessionClient
@@ -96,6 +99,7 @@ object MkSession {
                 WorkingMode.WOLFI -> wolfiHomeDir().path
                 WorkingMode.DEBIAN -> debianHomeDir().path
                 WorkingMode.VOID -> voidHomeDir().path
+                WorkingMode.ARCH -> archHomeDir().path
                 else -> alpineHomeDir().path
             }
 
@@ -131,12 +135,12 @@ object MkSession {
             // Plain CHROOT and local-su fallbacks are untouched.
             val sheveryProotFallback = wantShevery && !sheveryChrootReady && !suVisible &&
                 pendingCommand == null &&
-                (workingMode == WorkingMode.ALPINE || workingMode == WorkingMode.WOLFI || workingMode == WorkingMode.DEBIAN || workingMode == WorkingMode.VOID)
+                (workingMode == WorkingMode.ALPINE || workingMode == WorkingMode.WOLFI || workingMode == WorkingMode.DEBIAN || workingMode == WorkingMode.VOID || workingMode == WorkingMode.ARCH)
             val useChroot = execMode == ExecMode.CHROOT ||
                 (wantShevery && !sheveryProotFallback)
 
             if (wantShevery && !sheveryChrootReady && pendingCommand == null &&
-                (workingMode == WorkingMode.ALPINE || workingMode == WorkingMode.WOLFI || workingMode == WorkingMode.DEBIAN || workingMode == WorkingMode.VOID)
+                (workingMode == WorkingMode.ALPINE || workingMode == WorkingMode.WOLFI || workingMode == WorkingMode.DEBIAN || workingMode == WorkingMode.VOID || workingMode == WorkingMode.ARCH)
             ) {
                 when {
                     rishAdbReady -> {
@@ -171,20 +175,21 @@ object MkSession {
             // Early hint for plain chroot without any visible su: the init
             // script will fail at the first mount otherwise.
             if (!wantShevery && useChroot && !suVisible && pendingCommand == null &&
-                (workingMode == WorkingMode.ALPINE || workingMode == WorkingMode.WOLFI || workingMode == WorkingMode.DEBIAN || workingMode == WorkingMode.VOID)
+                (workingMode == WorkingMode.ALPINE || workingMode == WorkingMode.WOLFI || workingMode == WorkingMode.DEBIAN || workingMode == WorkingMode.VOID || workingMode == WorkingMode.ARCH)
             ) {
                 toast("No su visible to the app — chroot will fail; use Proot or Chroot (Shevery)")
             }
 
             val loginShell = Settings.login_shell
             if (loginShell.isNotBlank() && loginShell.endsWith("bash") &&
-                (workingMode == WorkingMode.ALPINE || workingMode == WorkingMode.WOLFI || workingMode == WorkingMode.DEBIAN || workingMode == WorkingMode.VOID) &&
+                (workingMode == WorkingMode.ALPINE || workingMode == WorkingMode.WOLFI || workingMode == WorkingMode.DEBIAN || workingMode == WorkingMode.VOID || workingMode == WorkingMode.ARCH) &&
                 !warnedMissingBash
             ) {
                 val root = when (workingMode) {
                     WorkingMode.WOLFI -> wolfiDir()
                     WorkingMode.DEBIAN -> debianDir()
                     WorkingMode.VOID -> voidDir()
+                    WorkingMode.ARCH -> archDir()
                     else -> alpineDir()
                 }
                 if (!root.child("bin/bash").exists()) {
@@ -192,6 +197,7 @@ object MkSession {
                     val hint = when (workingMode) {
                         WorkingMode.DEBIAN -> "apt update && apt install -y bash"
                         WorkingMode.VOID -> "xbps-install -S bash"
+                        WorkingMode.ARCH -> "pacman -Sy --needed bash"
                         else -> "apk add bash"
                     }
                     toast("bash not found — install it first: $hint")
@@ -219,10 +225,13 @@ object MkSession {
                 "init-debian-host-chroot" to "init-debian-host-chroot.sh",
                 "init-void-host" to "init-void-host.sh",
                 "init-void-host-chroot" to "init-void-host-chroot.sh",
+                "init-arch-host" to "init-arch-host.sh",
+                "init-arch-host-chroot" to "init-arch-host-chroot.sh",
                 "init" to "init.sh",
                 "init-wolfi" to "init-wolfi.sh",
                 "init-debian" to "init-debian.sh",
                 "init-void" to "init-void.sh",
+                "init-arch" to "init-arch.sh",
                 // Busybox rm cannot remove a non-empty directory under proot,
                 // so the distro gets this wrapper instead.
                 "rm" to "rm-wrapper.sh"
@@ -276,6 +285,10 @@ object MkSession {
             }
 
             env.addAll(envVariables.map { "${it.key}=${it.value}" })
+            Distro.fromWorkingMode(workingMode)?.let { distro ->
+                val mirror = Settings.getDistroMirror(distro)
+                if (mirror.isNotBlank()) env.add("DISTRO_MIRROR=$mirror")
+            }
 
             localDir().child("stat").apply {
                 if (exists().not()) {
@@ -297,11 +310,12 @@ object MkSession {
             val shell: String
             var wrappingRish = false
             if (pendingCommand == null) {
-                if (workingMode == WorkingMode.ALPINE || workingMode == WorkingMode.WOLFI || workingMode == WorkingMode.DEBIAN || workingMode == WorkingMode.VOID) {
+                if (workingMode == WorkingMode.ALPINE || workingMode == WorkingMode.WOLFI || workingMode == WorkingMode.DEBIAN || workingMode == WorkingMode.VOID || workingMode == WorkingMode.ARCH) {
                     val targetInit = when (workingMode) {
                         WorkingMode.WOLFI -> if (useChroot) initWolfiChrootFile else initWolfiFile
                         WorkingMode.DEBIAN -> if (useChroot) initDebianChrootFile else initDebianFile
                         WorkingMode.VOID -> if (useChroot) initVoidChrootFile else initVoidFile
+                        WorkingMode.ARCH -> if (useChroot) initArchChrootFile else initArchFile
                         else -> if (useChroot) initChrootFile else initFile
                     }
                     // Elevate through rish when the manager grants it: the root
@@ -424,7 +438,7 @@ object MkSession {
                     env = null
                 )
             }
-        } else if (workingMode == WorkingMode.ALPINE || workingMode == WorkingMode.WOLFI || workingMode == WorkingMode.DEBIAN || workingMode == WorkingMode.VOID) {
+        } else if (workingMode == WorkingMode.ALPINE || workingMode == WorkingMode.WOLFI || workingMode == WorkingMode.DEBIAN || workingMode == WorkingMode.VOID || workingMode == WorkingMode.ARCH) {
             val execMode = Rootfs.execMode.value
             val wantSheveryScript = execMode == ExecMode.SHEVERY
             // One-shot script: rish when the manager grants root (chroot) or
@@ -447,6 +461,8 @@ object MkSession {
                 workingMode == WorkingMode.DEBIAN && useChroot -> "init-debian-host-chroot"
                 workingMode == WorkingMode.DEBIAN -> "init-debian-host"
                 workingMode == WorkingMode.VOID && useChroot -> "init-void-host-chroot"
+                workingMode == WorkingMode.ARCH && useChroot -> "init-arch-host-chroot"
+                workingMode == WorkingMode.ARCH -> "init-arch-host"
                 workingMode == WorkingMode.VOID -> "init-void-host"
                 useChroot -> "init-host-chroot"
                 else -> "init-host"

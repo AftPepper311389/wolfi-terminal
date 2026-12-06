@@ -110,5 +110,5 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-$SU -c "'$CHROOT' '$DEBIAN_DIR' /usr/bin/env -i HOME=/root PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin sh '$PREFIX/local/bin/init-debian' $*"
+$SU -c "'$CHROOT' '$DEBIAN_DIR' /usr/bin/env -i HOME=/root PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin DISTRO_MIRROR="$DISTRO_MIRROR" sh '$PREFIX/local/bin/init-debian' $*"
 cleanup

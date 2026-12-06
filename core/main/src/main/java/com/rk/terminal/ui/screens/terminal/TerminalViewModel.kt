@@ -30,6 +30,7 @@ class TerminalViewModel : ViewModel() {
     fun setVirtualKeysView(view: VirtualKeysView?) { virtualKeysViewRef = WeakReference(view) }
 
     var bitmap by mutableStateOf<ImageBitmap?>(null)
+    var videoBackground by mutableStateOf(false)
     var wallAlpha by mutableFloatStateOf(Settings.wallTransparency)
     var backgroundBlur by mutableFloatStateOf(Settings.background_blur)
 

@@ -2,6 +2,10 @@ set -e  # Exit immediately on Failure
 
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/share/bin:/usr/share/sbin:/usr/local/bin:/usr/local/sbin:/system/bin:/system/xbin
 export HOME=/root
+if [ -n "$DISTRO_MIRROR" ] && [ -f /etc/alpine-release ]; then
+    ALPINE_VERSION="$(cut -d. -f1,2 /etc/alpine-release)"
+    printf '%s/v%s/main\n%s/v%s/community\n' "$DISTRO_MIRROR" "$ALPINE_VERSION" "$DISTRO_MIRROR" "$ALPINE_VERSION" > /etc/apk/repositories
+fi
 
 if [ ! -s /etc/resolv.conf ]; then
     echo "nameserver 8.8.8.8" > /etc/resolv.conf
