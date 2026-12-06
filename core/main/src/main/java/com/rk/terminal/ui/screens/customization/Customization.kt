@@ -400,6 +400,8 @@ private fun BackgroundSection(viewModel: TerminalViewModel) {
                 val name = context.getFileNameFromUri(it).toString()
                 Settings.custom_background_name = name
                 TerminalUtils.hasCustomBackground.value = true
+                context.filesDir.child("background.mp4").delete()
+                viewModel.videoBackground = false
 
                 val bitmap = BitmapFactory.decodeFile(imageFile.absolutePath)
                 bitmap?.let { b ->
