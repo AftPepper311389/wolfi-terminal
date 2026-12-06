@@ -266,3 +266,5 @@ jobs:
             app/version.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+# Trigger CI build for the Arch/video/mirror feature branch.
