@@ -330,7 +330,7 @@ fun SettingsScreen(
             }
         }
 
-        SettingsSection(stringResource(strings.distro_updates), expanded = query.isNotBlank()) {
+        SettingsSection("Package download mirrors", expanded = query.isNotBlank()) {\n            if (matches("mirror", "download", "source", "speed", "repository")) {\n                MirrorSettingsSection()\n            }\n        }\n\n        SettingsSection(stringResource(strings.distro_updates), expanded = query.isNotBlank()) {
             if (matches("distro", "update", "release", "version", "download")) {
             Distro.entries.filter { !it.isBundled }.forEach { distro ->
                 DistroUpdateSection(distro = distro, onDownload = { pendingInstall = it })
@@ -530,6 +530,66 @@ fun SettingsScreen(
 }
 
 /** One distro's version row: shows what is installed and offers the update. */
+
+@Composable
+private fun MirrorSettingsSection() {
+    val scope = rememberCoroutineScope()
+    var testing by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf("Choose a mirror or test all available sources.") }
+    var selectedDistro by remember { mutableStateOf(Distro.ARCH) }
+    var selectedUrl by remember(selectedDistro) {
+        mutableStateOf(Settings.getDistroMirror(selectedDistro).ifBlank { MirrorManager.options(selectedDistro).first().baseUrl })
+    }
+    val options = MirrorManager.options(selectedDistro)
+    Text("Select a distribution, then choose a mirror. Automatic testing measures response time from this device; it can be repeated whenever the network changes.")
+    Distro.entries.forEach { distro ->
+        WorkingModeOption(
+            title = distro.displayName,
+            description = if (distro == selectedDistro) "Selected for mirror configuration" else "Configure package source",
+            selected = distro == selectedDistro
+        ) {
+            selectedDistro = distro
+            selectedUrl = Settings.getDistroMirror(distro).ifBlank { MirrorManager.options(distro).first().baseUrl }
+            status = "Ready to test ${distro.displayName} mirrors."
+        }
+    }
+    options.forEach { option ->
+        WorkingModeOption(
+            title = option.label,
+            description = option.baseUrl,
+            selected = selectedUrl == option.baseUrl
+        ) {
+            selectedUrl = option.baseUrl
+            Settings.setDistroMirror(selectedDistro, option.baseUrl)
+            status = "Saved ${option.label}."
+        }
+    }
+    Button(
+        onClick = {
+            testing = true
+            status = "Testing ${selectedDistro.displayName} mirrors…"
+            scope.launch(Dispatchers.IO) {
+                val ranked = MirrorManager.options(selectedDistro).mapNotNull { option ->
+                    MirrorManager.measure(option)?.let { option to it }
+                }.sortedBy { it.second }
+                withContext(Dispatchers.Main) {
+                    testing = false
+                    val best = ranked.firstOrNull()
+                    if (best == null) {
+                        status = "No mirror responded. Check the network and retry."
+                    } else {
+                        selectedUrl = best.first.baseUrl
+                        Settings.setDistroMirror(selectedDistro, best.first.baseUrl)
+                        status = "Fastest: ${best.first.label} · ${best.second} ms. Tested ${ranked.size}/${MirrorManager.options(selectedDistro).size} mirrors."
+                    }
+                }
+            }
+        },
+        enabled = !testing
+    ) { Text(if (testing) "Testing…" else "Auto-select fastest / Retest") }
+    Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+}
+
 @Composable
 private fun DistroUpdateSection(distro: Distro, onDownload: (Distro) -> Unit) {
     val context = LocalContext.current
