@@ -253,7 +253,7 @@ private fun BackgroundImage(viewModel: TerminalViewModel) {
  * TextureView-backed video surface that always fits the complete source frame inside its measured bounds.
  * Unlike VideoView, this does not allow the source aspect ratio to shrink the background view.
  */
-private class CenterCropVideoTextureView(context: android.content.Context) : TextureView(context),
+private class FitCenterVideoTextureView(context: android.content.Context) : TextureView(context),
     TextureView.SurfaceTextureListener {
 
     private var mediaPlayer: MediaPlayer? = null
@@ -327,7 +327,7 @@ private class CenterCropVideoTextureView(context: android.content.Context) : Tex
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        updateCenterCrop()
+        updateFitCenter()
     }
 
     fun resumePlayback() {
@@ -354,7 +354,7 @@ private class CenterCropVideoTextureView(context: android.content.Context) : Tex
     }
 
     override fun onSurfaceTextureSizeChanged(surface: SurfaceTexture, width: Int, height: Int) {
-        updateCenterCrop()
+        updateFitCenter()
     }
 
     override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
