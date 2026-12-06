@@ -43,7 +43,6 @@ import com.rk.terminal.core.WorkingMode
 import com.rk.terminal.rootfs.Distro
 import com.rk.terminal.rootfs.Rootfs
 import com.rk.terminal.ui.screens.terminal.virtualkeys.VirtualKeysListener
-import com.rk.terminal.voice.VoiceMicControl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -164,7 +163,7 @@ fun TerminalScreen(
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             BackgroundImage(terminalViewModel)
 
-            Column {
+            Column(modifier = Modifier.fillMaxSize()) {
                 if (terminalViewModel.showToolbar) {
                     TerminalTopBar(
                         sessionBinder = sessionBinder,
@@ -190,7 +189,6 @@ fun TerminalScreen(
                             .padding(top = topPadding)
                             .weight(1f)
                     )
-                    VoiceMicControl(terminalViewModel = terminalViewModel)
                 }
             }
         }
@@ -226,6 +224,9 @@ private fun BackgroundImage(viewModel: TerminalViewModel) {
                     setOnPreparedListener { player ->
                         player.isLooping = true
                         player.setVolume(0f, 0f)
+                        // Crop the source video to the AndroidView bounds instead of
+                        // letterboxing it at the video's original aspect ratio.
+                        player.setVideoScalingMode(android.media.MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING)
                         start()
                     }
                 }
