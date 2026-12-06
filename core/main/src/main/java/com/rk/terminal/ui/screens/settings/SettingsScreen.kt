@@ -39,6 +39,7 @@ import com.rk.terminal.core.InputMode
 import com.rk.terminal.core.WorkingMode
 import com.rk.terminal.github.GitHubSettingsSection
 import com.rk.terminal.rootfs.Distro
+import com.rk.terminal.rootfs.MirrorManager
 import com.rk.terminal.rootfs.DistroRepo
 import com.rk.terminal.rootfs.ExecMode
 import com.rk.terminal.rootfs.Rootfs
@@ -330,7 +331,13 @@ fun SettingsScreen(
             }
         }
 
-        SettingsSection("Package download mirrors", expanded = query.isNotBlank()) {\n            if (matches("mirror", "download", "source", "speed", "repository")) {\n                MirrorSettingsSection()\n            }\n        }\n\n        SettingsSection(stringResource(strings.distro_updates), expanded = query.isNotBlank()) {
+        SettingsSection("Package download mirrors", expanded = query.isNotBlank()) {
+            if (matches("mirror", "download", "source", "speed", "repository")) {
+                MirrorSettingsSection()
+            }
+        }
+
+        SettingsSection(stringResource(strings.distro_updates), expanded = query.isNotBlank()) {
             if (matches("distro", "update", "release", "version", "download")) {
             Distro.entries.filter { !it.isBundled }.forEach { distro ->
                 DistroUpdateSection(distro = distro, onDownload = { pendingInstall = it })
