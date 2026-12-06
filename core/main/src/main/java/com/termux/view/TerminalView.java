@@ -558,7 +558,7 @@ public final class TerminalView extends View {
 
     /** Synchronize the pinch-zoom baseline with the persisted terminal font size (6..40 sp). */
     public void setScaleFactor(float scaleFactor) {
-        mScaleFactor = Math.max(6f, Math.min(40f, scaleFactor));
+        mScaleFactor = Math.max(1f, Math.min(256f, scaleFactor));
     }
 
     public void setTypeface(Typeface newTypeface) {
