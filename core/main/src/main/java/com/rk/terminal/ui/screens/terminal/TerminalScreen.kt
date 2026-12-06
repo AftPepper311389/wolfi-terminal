@@ -337,8 +337,15 @@ private class CenterCropVideoTextureView(context: android.content.Context) : Tex
 
     fun releasePlayback() {
         prepared = false
-        mediaPlayer?.runCatching { setOnPreparedListener(null); setOnVideoSizeChangedListener(null); stop() }
-        mediaPlayer?.release()
+        mediaPlayer?.let { player ->
+            runCatching {
+                player.setOnPreparedListener(null)
+                player.setOnVideoSizeChangedListener(null)
+                player.setOnErrorListener(null)
+                if (prepared) player.stop()
+            }
+            player.release()
+        }
         mediaPlayer = null
         videoSurface?.release()
         videoSurface = null
