@@ -184,7 +184,7 @@ fun SettingsScreen(
         }
     ) {
         SettingsSection(stringResource(strings.default_working_mode), expanded = query.isNotBlank()) {
-            if (matches("default", "working mode", "distro", "alpine", "wolfi", "debian", "void", "android", "session")) {
+            if (matches("default", "working mode", "distro", "alpine", "wolfi", "debian", "void", "arch", "android", "session")) {
             Distro.entries.forEach { distro ->
                 WorkingModeOption(
                     title = distro.displayName,
