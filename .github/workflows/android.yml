@@ -56,6 +56,17 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      # The manifest references this launcher resource. Keep the test job's
+      # resource setup identical to the APK build job so AAPT can link it.
+      - name: Install requested launcher icon
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/res/drawable-nodpi
+          curl --fail --location --retry 4 --retry-all-errors --output app/src/main/res/drawable-nodpi/app_launcher_icon.png https://raw.githubusercontent.com/AftPepper311389/wolfi-terminal/main/icon.png
+          file app/src/main/res/drawable-nodpi/app_launcher_icon.png
+          test -s app/src/main/res/drawable-nodpi/app_launcher_icon.png
+
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --parallel --stacktrace
 
