@@ -167,6 +167,7 @@ private fun DistroChooser(onPick: (Distro) -> Unit) {
                                 Distro.WOLFI -> stringResource(strings.wolfi_desc)
                                 Distro.DEBIAN -> stringResource(strings.debian_desc)
                                 Distro.VOID -> stringResource(strings.void_desc)
+                                Distro.ARCH -> "Official Arch Linux ARM (AArch64)"
                             }
                         )
                     },
