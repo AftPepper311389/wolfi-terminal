@@ -127,7 +127,7 @@ jobs:
     # Deliberately NOT `needs: test` — the two jobs run side by side. The
     # publish job below is the gate, so an APK is built even when tests fail,
     # but nothing is released unless both succeed.
-    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
 
     steps:
       - uses: actions/checkout@v4
@@ -190,7 +190,7 @@ jobs:
     # guarantee the old `needs: test` provided — just without serialising
     # the two jobs. On non-main branches build-release is skipped, so this
     # job is skipped too.
-    if: always() && needs.test.result == 'success' && needs.build-release.result == 'success'
+    if: always() && github.ref == 'refs/heads/main' && needs.test.result == 'success' && needs.build-release.result == 'success'
 
     steps:
       - uses: actions/checkout@v4
