@@ -88,7 +88,11 @@ fun TerminalScreen(
 
     LaunchedEffect(isDarkActive) {
         withContext(Dispatchers.IO) {
-            if (context.filesDir.child("background.mp4").exists()) {\n                terminalViewModel.videoBackground = true\n                TerminalUtils.hasCustomBackground.value = true\n            } else if (context.filesDir.child("background").exists().not()) {\n                terminalViewModel.videoBackground = false
+            if (context.filesDir.child("background.mp4").exists()) {
+                terminalViewModel.videoBackground = true
+                TerminalUtils.hasCustomBackground.value = true
+            } else if (context.filesDir.child("background").exists().not()) {
+                terminalViewModel.videoBackground = false
                 TerminalUtils.darkText.value = !isDarkActive
                 TerminalUtils.hasCustomBackground.value = false
             } else {
