@@ -113,6 +113,7 @@ fun Customization(
 
         PreferenceGroup {
             FontSection(terminalViewModel)
+            TerminalTextColorSection(terminalViewModel)
         }
 
         PreferenceGroup {
@@ -304,6 +305,80 @@ fun Customization(
         }
 
         ShortcutSection()
+    }
+}
+
+@Composable
+private fun TerminalTextColorSection(viewModel: TerminalViewModel) {
+    var showDialog by remember { mutableStateOf(false) }
+    var colorText by remember { mutableStateOf(Settings.terminal_text_color.ifBlank { "#FFFFFF" }) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    PreferenceTemplate(
+        modifier = Modifier.clickable {
+            colorText = Settings.terminal_text_color.ifBlank { "#FFFFFF" }
+            error = null
+            showDialog = true
+        },
+        title = { Text("Terminal font color") },
+        description = { Text(if (Settings.terminal_text_color.isBlank()) "Automatic (follows light/dark mode)" else Settings.terminal_text_color) }
+    )
+
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = { Text("Custom terminal font color") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = colorText,
+                        onValueChange = { colorText = it; error = null },
+                        label = { Text("HEX color") },
+                        placeholder = { Text("#RRGGBB") },
+                        singleLine = true
+                    )
+                    Text("Use #RRGGBB or #AARRGGBB. Leave theme default via Reset.")
+                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val parsed = runCatching { android.graphics.Color.parseColor(colorText.trim()) }.getOrNull()
+                    if (parsed == null) {
+                        error = "Invalid HEX color. Example: #E6E6E6"
+                    } else {
+                        val normalized = String.format("#%08X", parsed)
+                        Settings.terminal_text_color = normalized
+                        TerminalUtils.customTextColor.value = normalized
+                        viewModel.terminalView?.let { terminal ->
+                            terminal.mEmulator?.mColors?.mCurrentColors?.apply {
+                                set(256, TerminalUtils.getViewColor())
+                                set(258, TerminalUtils.getViewColor())
+                            }
+                            terminal.invalidate()
+                        }
+                        showDialog = false
+                    }
+                }) { Text("Apply") }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = {
+                        Settings.terminal_text_color = ""
+                        TerminalUtils.customTextColor.value = ""
+                        viewModel.terminalView?.let { terminal ->
+                            terminal.mEmulator?.mColors?.mCurrentColors?.apply {
+                                set(256, TerminalUtils.getViewColor())
+                                set(258, TerminalUtils.getViewColor())
+                            }
+                            terminal.invalidate()
+                        }
+                        showDialog = false
+                    }) { Text("Reset") }
+                    TextButton(onClick = { showDialog = false }) { Text("Cancel") }
+                }
+            }
+        )
     }
 }
 
