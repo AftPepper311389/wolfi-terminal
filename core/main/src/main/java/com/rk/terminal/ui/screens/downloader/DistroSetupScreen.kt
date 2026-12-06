@@ -172,6 +172,12 @@ fun DistroSetupScreen(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (error != null) {
                 Text(failureMessage ?: setupFailedStr, color = MaterialTheme.colorScheme.error)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    error.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Spacer(modifier = Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.Center) {
                     OutlinedButton(onClick = {
