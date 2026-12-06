@@ -89,6 +89,16 @@ object Settings {
         get() = Preference.getFloat(key = "wallTransparency", default = 1f)
         set(value) = Preference.setFloat(key = "wallTransparency",value)
 
+    /** Sidebar panel opacity; independent from the terminal wallpaper opacity. */
+    var drawer_panel_alpha
+        get() = Preference.getFloat(key = "drawer_panel_alpha", default = 0.90f).coerceIn(0.10f, 1f)
+        set(value) = Preference.setFloat(key = "drawer_panel_alpha", value.coerceIn(0.10f, 1f))
+
+    /** Settings screen panel opacity; independent from the sidebar and terminal wallpaper. */
+    var settings_panel_alpha
+        get() = Preference.getFloat(key = "settings_panel_alpha", default = 0.90f).coerceIn(0.10f, 1f)
+        set(value) = Preference.setFloat(key = "settings_panel_alpha", value.coerceIn(0.10f, 1f))
+
     var working_Mode
         get() = Preference.getInt(key = "workingMode", default = WorkingMode.ALPINE)
         set(value) = Preference.setInt(key = "workingMode",value)
