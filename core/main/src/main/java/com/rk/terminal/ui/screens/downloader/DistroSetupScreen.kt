@@ -123,7 +123,7 @@ fun DistroSetupScreen(
                     withContext(Dispatchers.Main) { statusText = "Verifying $displayName download…" }
                     val assetName = DistroRepo.assetNameForAbi(distro)
                     val expectedChecksum = DistroRepo.fetchChecksum(tag, assetName)
-                    if (sha256(partFile) != expectedChecksum) {
+                    if (if (expectedChecksum.startsWith("md5:")) md5(partFile) != expectedChecksum.removePrefix("md5:") else sha256(partFile) != expectedChecksum) {
                         partFile.delete()
                         partTagFile.delete()
                         throw IllegalStateException("SHA-256 checksum verification failed")
@@ -227,7 +227,7 @@ private fun copyBundledAsset(context: android.content.Context, distro: Distro, p
     }
 }
 
-private fun sha256(file: File): String {
+private fun md5(file: File): String {\n    val digest = MessageDigest.getInstance("MD5")\n    file.inputStream().buffered().use { input ->\n        val buffer = ByteArray(64 * 1024)\n        while (true) { val count = input.read(buffer); if (count < 0) break; digest.update(buffer, 0, count) }\n    }\n    return digest.digest().joinToString("") { "%02x".format(it) }\n}\n\nprivate fun sha256(file: File): String {
     val digest = MessageDigest.getInstance("SHA-256")
     file.inputStream().buffered().use { input ->
         val buffer = ByteArray(64 * 1024)
