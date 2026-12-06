@@ -89,6 +89,25 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Download and verify full Arch Linux ARM rootfs
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOTFS=ArchLinuxARM-aarch64-latest.tar.gz
+          BASE=http://os.archlinuxarm.org/os
+          KEY=68B3537F39A313B3E574D06777193F152BDBE6A6
+          mkdir -p /tmp/arch-rootfs core/main/src/main/assets
+          curl --fail --location --retry 5 --retry-all-errors --connect-timeout 30 --output "/tmp/arch-rootfs/$ROOTFS" "$BASE/$ROOTFS"
+          curl --fail --location --retry 5 --retry-all-errors --connect-timeout 30 --output "/tmp/arch-rootfs/$ROOTFS.sig" "$BASE/$ROOTFS.sig"
+          export GNUPGHOME="$(mktemp -d)"
+          chmod 700 "$GNUPGHOME"
+          gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys "$KEY"
+          ACTUAL="$(gpg --batch --with-colons --fingerprint "$KEY" | awk -F: '$1 == "fpr" { print $10; exit }')"
+          test "$ACTUAL" = "$KEY"
+          gpg --batch --verify "/tmp/arch-rootfs/$ROOTFS.sig" "/tmp/arch-rootfs/$ROOTFS"
+          install -m 0644 "/tmp/arch-rootfs/$ROOTFS" core/main/src/main/assets/arch-aarch64.tar.gz.rootfs
+          echo "Verified full official Arch Linux ARM rootfs: $(du -h core/main/src/main/assets/arch-aarch64.tar.gz.rootfs | cut -f1)"
+
       - name: Prepare test signing key for release verification
         run: |
           cp app/testkey.keystore /tmp/xed.keystore
@@ -141,6 +160,25 @@ jobs:
 
       - name: Accept Android SDK licenses
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+
+      - name: Download and verify full Arch Linux ARM rootfs
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOTFS=ArchLinuxARM-aarch64-latest.tar.gz
+          BASE=http://os.archlinuxarm.org/os
+          KEY=68B3537F39A313B3E574D06777193F152BDBE6A6
+          mkdir -p /tmp/arch-rootfs core/main/src/main/assets
+          curl --fail --location --retry 5 --retry-all-errors --connect-timeout 30 --output "/tmp/arch-rootfs/$ROOTFS" "$BASE/$ROOTFS"
+          curl --fail --location --retry 5 --retry-all-errors --connect-timeout 30 --output "/tmp/arch-rootfs/$ROOTFS.sig" "$BASE/$ROOTFS.sig"
+          export GNUPGHOME="$(mktemp -d)"
+          chmod 700 "$GNUPGHOME"
+          gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys "$KEY"
+          ACTUAL="$(gpg --batch --with-colons --fingerprint "$KEY" | awk -F: '$1 == "fpr" { print $10; exit }')"
+          test "$ACTUAL" = "$KEY"
+          gpg --batch --verify "/tmp/arch-rootfs/$ROOTFS.sig" "/tmp/arch-rootfs/$ROOTFS"
+          install -m 0644 "/tmp/arch-rootfs/$ROOTFS" core/main/src/main/assets/arch-aarch64.tar.gz.rootfs
+          echo "Verified full official Arch Linux ARM rootfs: $(du -h core/main/src/main/assets/arch-aarch64.tar.gz.rootfs | cut -f1)"
 
       - name: Prepare test signing key
         run: |
@@ -247,7 +285,7 @@ jobs:
 
             - Commit: `${{ env.COMMIT_HASH }}`
             - Built from: `main` (or manual trigger)
-            - Distros: Wolfi, Debian, Void (on-demand download) + Alpine (bundled) + Android shell
+            - Distros: Wolfi, Debian, Void (on-demand download) + Alpine and full Arch Linux ARM rootfs (bundled) + Android shell
 
             ### 📥 Download
 
