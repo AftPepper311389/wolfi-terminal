@@ -2,6 +2,10 @@
 set -e
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin:/system/bin:/system/xbin
 export HOME=/root
+# Some rootfs variants omit /etc or ship resolv.conf as a dangling symlink.
+# Ensure the parent exists and replace only a broken link before writing DNS.
+mkdir -p /etc
+if [ -L /etc/resolv.conf ] && [ ! -e /etc/resolv.conf ]; then rm -f /etc/resolv.conf; fi
 [ -s /etc/resolv.conf ] || printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > /etc/resolv.conf
 [ -s /etc/hosts ] || printf '127.0.0.1 localhost\n::1 localhost ip6-localhost\n' > /etc/hosts
 [ -f /linkerconfig/ld.config.txt ] || { mkdir -p /linkerconfig; : > /linkerconfig/ld.config.txt; }
