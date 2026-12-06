@@ -548,6 +548,19 @@ private fun MirrorSettingsSection() {
         mutableStateOf(Settings.getDistroMirror(selectedDistro).ifBlank { MirrorManager.options(selectedDistro).first().baseUrl })
     }
     val options = MirrorManager.options(selectedDistro)
+    LaunchedEffect(selectedDistro) {
+        if (Settings.getDistroMirror(selectedDistro).isBlank()) {
+            val ranked = withContext(Dispatchers.IO) {
+                options.mapNotNull { option -> MirrorManager.measure(option)?.let { option to it } }
+                    .sortedByDescending { it.second }
+            }
+            ranked.firstOrNull()?.let { best ->
+                selectedUrl = best.first.baseUrl
+                Settings.setDistroMirror(selectedDistro, best.first.baseUrl)
+                status = "Automatically selected ${best.first.label} · ${best.second} KiB/s."
+            }
+        }
+    }
     Text("Select a distribution, then choose a mirror. Automatic testing measures response time from this device; it can be repeated whenever the network changes.")
     Distro.entries.forEach { distro ->
         WorkingModeOption(
