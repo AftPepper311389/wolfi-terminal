@@ -63,5 +63,5 @@ object MirrorManager {
 
     fun fastest(distro: Distro): Pair<MirrorOption, Long>? =
         options(distro).mapNotNull { option -> measure(option)?.let { option to it } }
-            .minByOrNull { it.second }
+            .maxByOrNull { it.second }
 }
