@@ -31,19 +31,29 @@ object MirrorManager {
         )
     }
 
-    /** Returns elapsed milliseconds, or null when the endpoint is unreachable. */
+    /** Returns approximate transfer throughput in KiB/s, or null when unreachable. */
     fun measure(option: MirrorOption): Long? {
         val start = System.nanoTime()
         val connection = (URL(option.probeUrl).openConnection() as HttpURLConnection).apply {
-            requestMethod = "HEAD"
-            connectTimeout = 4500
-            readTimeout = 4500
+            requestMethod = "GET"
+            connectTimeout = 5000
+            readTimeout = 7000
             setRequestProperty("User-Agent", "WolfiTerminal-MirrorProbe")
             instanceFollowRedirects = true
         }
         return try {
-            val code = connection.responseCode
-            if (code in 200..399) (System.nanoTime() - start) / 1_000_000L else null
+            if (connection.responseCode !in 200..299) return null
+            var received = 0L
+            connection.inputStream.use { input ->
+                val buffer = ByteArray(32 * 1024)
+                while (received < 256 * 1024) {
+                    val count = input.read(buffer, 0, minOf(buffer.size.toLong(), 256 * 1024 - received).toInt())
+                    if (count < 0) break
+                    received += count
+                }
+            }
+            val elapsedMs = ((System.nanoTime() - start) / 1_000_000L).coerceAtLeast(1L)
+            if (received == 0L) null else received * 1000L / elapsedMs / 1024L
         } catch (_: Exception) {
             null
         } finally {
