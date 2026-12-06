@@ -215,23 +215,39 @@ private fun decodeBackground(file: java.io.File, metrics: DisplayMetrics): andro
 
 @Composable
 private fun BackgroundImage(viewModel: TerminalViewModel) {
-    viewModel.bitmap?.let { bitmap ->
-        Image(
-            bitmap = bitmap,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .alpha(viewModel.wallAlpha)
-                .let {
-                    if (viewModel.backgroundBlur > 0f) {
-                        it.blur(viewModel.backgroundBlur.dp)
-                    } else {
-                        it
+    val context = LocalContext.current
+    if (viewModel.videoBackground) {
+        val videoFile = context.filesDir.child("background.mp4")
+        AndroidView(
+            modifier = Modifier.fillMaxSize().alpha(viewModel.wallAlpha),
+            factory = { ctx ->
+                VideoView(ctx).apply {
+                    setVideoURI(Uri.fromFile(videoFile))
+                    setOnPreparedListener { player ->
+                        player.isLooping = true
+                        player.setVolume(0f, 0f)
+                        start()
                     }
                 }
-                .zIndex(-1f)
+            },
+            update = { video -> if (!video.isPlaying) video.start() },
+            onRelease = { video -> video.stopPlayback() }
         )
+    } else {
+        viewModel.bitmap?.let { bitmap ->
+            Image(
+                bitmap = bitmap,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .alpha(viewModel.wallAlpha)
+                    .let {
+                        if (viewModel.backgroundBlur > 0f) it.blur(viewModel.backgroundBlur.dp) else it
+                    }
+                    .zIndex(-1f)
+            )
+        }
     }
 }
 
