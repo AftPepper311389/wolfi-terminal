@@ -3,7 +3,8 @@ set -e  # Exit immediately on Failure
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin:/system/bin:/system/xbin
 export HOME=/root
 if [ -n "$DISTRO_MIRROR" ] && [ -f /etc/apt/sources.list ]; then
-    sed -i -E "s#https?://[^ ]+#$DISTRO_MIRROR#g" /etc/apt/sources.list
+    sed -i -E "s#https?://[^ ]+#$DISTRO_MIRROR#g" /etc/apt/sources.list 2>/dev/null || true
+    if [ -f /etc/apt/sources.list.d/debian.sources ]; then sed -i -E "s#https?://[^ ]+#$DISTRO_MIRROR#g" /etc/apt/sources.list.d/debian.sources; fi
 fi
 
 if [ ! -s /etc/resolv.conf ]; then
