@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import com.blankj.utilcode.util.ClipboardUtils
 import com.blankj.utilcode.util.KeyboardUtils
 import com.rk.libcommons.child
+import com.rk.libcommons.dpToPx
 import com.rk.settings.Settings
 import com.rk.terminal.ui.activities.terminal.MainActivity
 import com.rk.terminal.ui.screens.terminal.virtualkeys.SpecialButton
@@ -111,7 +112,7 @@ class TerminalBackEnd(
 
     override fun onScale(scale: Float): Float {
         val fontScale = scale.coerceIn(6f, 40f)
-        terminal.setTextSize(fontScale.toInt())
+        terminal.setTextSize(dpToPx(fontScale, terminal.context))
         persistFontScale?.let(mainHandler::removeCallbacks)
         persistFontScale = Runnable {
             Settings.terminal_font_size = fontScale.toInt()
