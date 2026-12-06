@@ -111,7 +111,7 @@ class TerminalBackEnd(
     }
 
     override fun onScale(scale: Float): Float {
-        val fontScale = scale.coerceIn(6f, 40f)
+        val fontScale = scale.coerceIn(1f, 256f)
         terminal.setTextSize(dpToPx(fontScale, terminal.context))
         persistFontScale?.let(mainHandler::removeCallbacks)
         persistFontScale = Runnable {
