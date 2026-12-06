@@ -624,6 +624,7 @@ private fun Distro.descriptionRes(): Int = when (this) {
     Distro.WOLFI -> strings.wolfi_desc
     Distro.DEBIAN -> strings.debian_desc
     Distro.VOID -> strings.void_desc
+    Distro.ARCH -> strings.void_desc
 }
 
 @Composable
