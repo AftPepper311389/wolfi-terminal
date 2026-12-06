@@ -41,12 +41,8 @@ if [ -d "$ARCH_DIR/root/.preserved-opt" ]; then
     rm -rf "$ARCH_DIR/root/.preserved-opt"
 fi
 
-if [ -f "$BIN/rm" ]; then
-    rm -f "$ARCH_DIR/bin/rm"
-    cp "$BIN/rm" "$ARCH_DIR/bin/rm"
-    chmod +x "$ARCH_DIR/bin/rm"
-fi
-
+# Keep Arch's native coreutils rm; the bundled wrapper requires BusyBox,
+# which is not part of the Arch rootfs.
 MOUNTS=""
 
 mnt_bind() {
