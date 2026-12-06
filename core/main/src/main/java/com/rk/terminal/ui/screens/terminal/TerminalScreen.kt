@@ -293,7 +293,7 @@ private class CenterCropVideoTextureView(context: android.content.Context) : Tex
             player.setOnVideoSizeChangedListener { _, width, height ->
                 videoWidth = width
                 videoHeight = height
-                updateCenterCrop()
+                updateFitCenter()
             }
             player.setOnPreparedListener {
                 prepared = true
@@ -310,9 +310,10 @@ private class CenterCropVideoTextureView(context: android.content.Context) : Tex
         }
     }
 
-    private fun updateCenterCrop() {
+    private fun updateFitCenter() {
         if (videoWidth <= 0 || videoHeight <= 0 || width <= 0 || height <= 0) return
-        val scale = max(width.toFloat() / videoWidth, height.toFloat() / videoHeight)
+        // Preserve the complete source frame and its aspect ratio; never stretch or crop.
+        val scale = min(width.toFloat() / videoWidth, height.toFloat() / videoHeight)
         val scaledWidth = videoWidth * scale
         val scaledHeight = videoHeight * scale
         val transform = Matrix().apply {
@@ -342,7 +343,7 @@ private class CenterCropVideoTextureView(context: android.content.Context) : Tex
                 player.setOnPreparedListener(null)
                 player.setOnVideoSizeChangedListener(null)
                 player.setOnErrorListener(null)
-                if (prepared) player.stop()
+                if (player.isPlaying) player.stop()
             }
             player.release()
         }
