@@ -182,7 +182,11 @@ public final class TerminalView extends View {
             @Override
             public boolean onScale(float focusX, float focusY, float scale) {
                 if (mEmulator == null || isSelectingText()) return true;
-                mScaleFactor *= scale;
+                // Ignore invalid detector samples and dampen large one-frame jumps.
+                if (!Float.isFinite(scale) || scale <= 0f) return true;
+                float smoothedScale = (float) Math.pow(scale, 0.65d);
+                float stableScale = Math.max(0.97f, Math.min(1.03f, smoothedScale));
+                mScaleFactor *= stableScale;
                 mScaleFactor = mClient.onScale(mScaleFactor);
                 return true;
             }
@@ -539,6 +543,11 @@ public final class TerminalView extends View {
     /** Current text size in pixels, 0 before the renderer exists. */
     public int getTextSize() {
         return mRenderer == null ? 0 : mRenderer.mTextSize;
+    }
+
+    /** Synchronize the pinch-zoom baseline with the persisted terminal font size (6..40 sp). */
+    public void setScaleFactor(float scaleFactor) {
+        mScaleFactor = Math.max(6f, Math.min(40f, scaleFactor));
     }
 
     public void setTypeface(Typeface newTypeface) {
