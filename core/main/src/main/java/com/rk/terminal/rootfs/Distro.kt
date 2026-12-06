@@ -25,8 +25,8 @@ enum class Distro(
     /** Tarball name inside the app's files dir. */
     val tarName: String get() = "$id.tar.gz"
 
-    /** Alpine is the only distro bundled in the APK. */
-    val isBundled: Boolean get() = this == ALPINE
+    /** Full Alpine and official Arch Linux ARM rootfs archives ship inside the APK. */
+    val isBundled: Boolean get() = this == ALPINE || this == ARCH
 
     /**
      * Init scripts that belong to this distro. They are dropped when the
@@ -34,7 +34,7 @@ enum class Distro(
      * from the app assets.
      */
     val initScripts: List<String>
-        get() = if (isBundled) {
+        get() = if (this == ALPINE) {
             listOf("init-host", "init-host-chroot", "init")
         } else {
             listOf("init-$id-host", "init-$id-host-chroot", "init-$id")
