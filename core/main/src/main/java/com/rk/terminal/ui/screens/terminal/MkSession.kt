@@ -1,7 +1,9 @@
 package com.rk.terminal.ui.screens.terminal
 
 import android.content.Context
-import com.rk.libcommons.alpineDir\nimport com.rk.libcommons.archDir\nimport com.rk.libcommons.archHomeDir
+import com.rk.libcommons.alpineDir
+import com.rk.libcommons.archDir
+import com.rk.libcommons.archHomeDir
 import com.rk.libcommons.alpineHomeDir
 import com.rk.libcommons.debianDir
 import com.rk.libcommons.debianHomeDir
@@ -95,7 +97,8 @@ object MkSession {
             val workingDir = pendingCommand?.workingDir ?: when (workingMode) {
                 WorkingMode.WOLFI -> wolfiHomeDir().path
                 WorkingMode.DEBIAN -> debianHomeDir().path
-                WorkingMode.VOID -> voidHomeDir().path\n                WorkingMode.ARCH -> archHomeDir().path
+                WorkingMode.VOID -> voidHomeDir().path
+                WorkingMode.ARCH -> archHomeDir().path
                 else -> alpineHomeDir().path
             }
 
@@ -184,14 +187,16 @@ object MkSession {
                 val root = when (workingMode) {
                     WorkingMode.WOLFI -> wolfiDir()
                     WorkingMode.DEBIAN -> debianDir()
-                    WorkingMode.VOID -> voidDir()\n                    WorkingMode.ARCH -> archDir()
+                    WorkingMode.VOID -> voidDir()
+                    WorkingMode.ARCH -> archDir()
                     else -> alpineDir()
                 }
                 if (!root.child("bin/bash").exists()) {
                     warnedMissingBash = true
                     val hint = when (workingMode) {
                         WorkingMode.DEBIAN -> "apt update && apt install -y bash"
-                        WorkingMode.VOID -> "xbps-install -S bash"\n                        WorkingMode.ARCH -> "pacman -Sy --needed bash"
+                        WorkingMode.VOID -> "xbps-install -S bash"
+                        WorkingMode.ARCH -> "pacman -Sy --needed bash"
                         else -> "apk add bash"
                     }
                     toast("bash not found — install it first: $hint")
@@ -218,11 +223,14 @@ object MkSession {
                 "init-debian-host" to "init-debian-host.sh",
                 "init-debian-host-chroot" to "init-debian-host-chroot.sh",
                 "init-void-host" to "init-void-host.sh",
-                "init-void-host-chroot" to "init-void-host-chroot.sh",\n                "init-arch-host" to "init-arch-host.sh",\n                "init-arch-host-chroot" to "init-arch-host-chroot.sh",
+                "init-void-host-chroot" to "init-void-host-chroot.sh",
+                "init-arch-host" to "init-arch-host.sh",
+                "init-arch-host-chroot" to "init-arch-host-chroot.sh",
                 "init" to "init.sh",
                 "init-wolfi" to "init-wolfi.sh",
                 "init-debian" to "init-debian.sh",
-                "init-void" to "init-void.sh",\n                "init-arch" to "init-arch.sh",
+                "init-void" to "init-void.sh",
+                "init-arch" to "init-arch.sh",
                 // Busybox rm cannot remove a non-empty directory under proot,
                 // so the distro gets this wrapper instead.
                 "rm" to "rm-wrapper.sh"
@@ -301,7 +309,8 @@ object MkSession {
                     val targetInit = when (workingMode) {
                         WorkingMode.WOLFI -> if (useChroot) initWolfiChrootFile else initWolfiFile
                         WorkingMode.DEBIAN -> if (useChroot) initDebianChrootFile else initDebianFile
-                        WorkingMode.VOID -> if (useChroot) initVoidChrootFile else initVoidFile\n                        WorkingMode.ARCH -> if (useChroot) initArchChrootFile else initArchFile
+                        WorkingMode.VOID -> if (useChroot) initVoidChrootFile else initVoidFile
+                        WorkingMode.ARCH -> if (useChroot) initArchChrootFile else initArchFile
                         else -> if (useChroot) initChrootFile else initFile
                     }
                     // Elevate through rish when the manager grants it: the root
@@ -446,7 +455,9 @@ object MkSession {
                 workingMode == WorkingMode.WOLFI -> "init-wolfi-host"
                 workingMode == WorkingMode.DEBIAN && useChroot -> "init-debian-host-chroot"
                 workingMode == WorkingMode.DEBIAN -> "init-debian-host"
-                workingMode == WorkingMode.VOID && useChroot -> "init-void-host-chroot"\n                workingMode == WorkingMode.ARCH && useChroot -> "init-arch-host-chroot"\n                workingMode == WorkingMode.ARCH -> "init-arch-host"
+                workingMode == WorkingMode.VOID && useChroot -> "init-void-host-chroot"
+                workingMode == WorkingMode.ARCH && useChroot -> "init-arch-host-chroot"
+                workingMode == WorkingMode.ARCH -> "init-arch-host"
                 workingMode == WorkingMode.VOID -> "init-void-host"
                 useChroot -> "init-host-chroot"
                 else -> "init-host"
