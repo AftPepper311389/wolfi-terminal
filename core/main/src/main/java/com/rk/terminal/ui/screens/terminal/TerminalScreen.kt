@@ -259,6 +259,11 @@ private fun AddSessionDialog(
                 onClick = { onCreateSession(WorkingMode.VOID) }
             )
             SettingsCard(
+                title = { Text("Arch Linux ARM") },
+                description = { Text("Official AArch64 rootfs · pacman") },
+                onClick = { onCreateSession(WorkingMode.ARCH) }
+            )
+            SettingsCard(
                 title = { Text("Android") },
                 description = { Text(stringResource(strings.android_desc)) },
                 onClick = { onCreateSession(WorkingMode.ANDROID) }
