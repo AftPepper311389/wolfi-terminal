@@ -36,6 +36,7 @@ fun TerminalViewLayout(
     modifier: Modifier = Modifier
 ) {
     val fontSizeSp by SettingsRepository.terminalFontSizeSp.collectAsState()
+    val customTextColor by TerminalUtils.customTextColor
     val keepScreenOn by SettingsRepository.keepScreenOn.collectAsState()
     Column(modifier = modifier) {
         AndroidView(
