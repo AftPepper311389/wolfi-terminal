@@ -50,7 +50,7 @@ import com.rk.terminal.ui.screens.terminal.virtualkeys.VirtualKeysListener
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.max
+import kotlin.math.min
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
