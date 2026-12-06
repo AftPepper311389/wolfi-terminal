@@ -10,6 +10,7 @@ import com.rk.terminal.core.WorkingMode
 
 object TerminalUtils {
     var darkText = mutableStateOf(Settings.blackTextColor)
+    var customTextColor = mutableStateOf(Settings.terminal_text_color)
     var typeface: Typeface = Typeface.MONOSPACE
     var hasCustomBackground = mutableStateOf(false)
 
@@ -21,7 +22,7 @@ object TerminalUtils {
         hasCustomBackground.value = context.filesDir.child("background").exists()
     }
 
-    fun getViewColor(): Int = if (darkText.value) Color.BLACK else Color.WHITE
+    fun getViewColor(): Int = customTextColor.value.takeIf { it.isNotBlank() }?.let { runCatching { Color.parseColor(it) }.getOrNull() } ?: if (darkText.value) Color.BLACK else Color.WHITE
 
     fun getBackgroundColor(): Int {
         if (hasCustomBackground.value) {
