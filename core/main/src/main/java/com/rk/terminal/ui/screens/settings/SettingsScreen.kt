@@ -561,7 +561,7 @@ private fun MirrorSettingsSection() {
             }
         }
     }
-    Text("Select a distribution, then choose a mirror. Automatic testing measures response time from this device; it can be repeated whenever the network changes.")
+    Text("Select a distribution, then choose a mirror. Automatic testing downloads a small sample from each source and compares measured throughput; rerun it whenever the network changes.")
     Distro.entries.forEach { distro ->
         WorkingModeOption(
             title = distro.displayName,
