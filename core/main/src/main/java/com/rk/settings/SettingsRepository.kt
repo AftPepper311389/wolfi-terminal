@@ -19,7 +19,7 @@ object SettingsRepository {
 
     private var initialized = false
 
-    // --- Font size (Float sp, clamped 6..40) ---
+    // --- Font size (Float sp, broad safe rendering range) ---
     private const val KEY_FONT_SIZE_SP = "terminal_font_size_sp"
     private const val KEY_FONT_SIZE_MIGRATED = "terminal_font_size_sp_migrated"
     private val _terminalFontSizeSp = MutableStateFlow(13f)
@@ -53,7 +53,7 @@ object SettingsRepository {
             ?: return
         // read-once
         migrateFont(prefs)
-        _terminalFontSizeSp.value = prefs.getFloat(KEY_FONT_SIZE_SP, 13f).coerceIn(6f, 40f)
+        _terminalFontSizeSp.value = prefs.getFloat(KEY_FONT_SIZE_SP, 13f).coerceIn(1f, 256f)
         // Native Android speech recognition is available immediately by default.
         _keyboardInputMode.value = prefs.getInt(KEY_KEYBOARD_INPUT_MODE, 0)
         _voicePreview.value = prefs.getBoolean(KEY_VOICE_PREVIEW, true)
@@ -71,7 +71,7 @@ object SettingsRepository {
         if (prefs.getBoolean(KEY_FONT_SIZE_MIGRATED, false)) return
         if (!prefs.contains(KEY_FONT_SIZE_SP)) {
             val old = runCatching { prefs.getInt("terminal_font_size", 13) }.getOrDefault(13)
-            prefs.edit().putFloat(KEY_FONT_SIZE_SP, old.toFloat().coerceIn(6f, 40f)).apply()
+            prefs.edit().putFloat(KEY_FONT_SIZE_SP, old.toFloat().coerceIn(1f, 256f)).apply()
         }
         prefs.edit().putBoolean(KEY_FONT_SIZE_MIGRATED, true).apply()
     }
@@ -80,7 +80,7 @@ object SettingsRepository {
     fun getTerminalFontSizeSp(): Float = _terminalFontSizeSp.value
 
     fun setTerminalFontSizeSp(value: Float) {
-        val clamped = value.coerceIn(6f, 40f)
+        val clamped = value.coerceIn(1f, 256f)
         _terminalFontSizeSp.value = clamped
         runCatching { prefs()?.edit()?.putFloat(KEY_FONT_SIZE_SP, clamped)?.apply() }
     }
