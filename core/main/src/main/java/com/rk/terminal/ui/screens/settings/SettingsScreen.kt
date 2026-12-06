@@ -591,7 +591,7 @@ private fun MirrorSettingsSection() {
             scope.launch(Dispatchers.IO) {
                 val ranked = MirrorManager.options(selectedDistro).mapNotNull { option ->
                     MirrorManager.measure(option)?.let { option to it }
-                }.sortedBy { it.second }
+                }.sortedByDescending { it.second }
                 withContext(Dispatchers.Main) {
                     testing = false
                     val best = ranked.firstOrNull()
@@ -600,7 +600,7 @@ private fun MirrorSettingsSection() {
                     } else {
                         selectedUrl = best.first.baseUrl
                         Settings.setDistroMirror(selectedDistro, best.first.baseUrl)
-                        status = "Fastest: ${best.first.label} · ${best.second} ms. Tested ${ranked.size}/${MirrorManager.options(selectedDistro).size} mirrors."
+                        status = "Fastest: ${best.first.label} · ${best.second} KiB/s. Tested ${ranked.size}/${MirrorManager.options(selectedDistro).size} mirrors."
                     }
                 }
             }
