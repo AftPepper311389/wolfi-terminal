@@ -246,6 +246,8 @@ object MkSession {
             val initDebianChrootFile: File = localBinDir().child("init-debian-host-chroot")
             val initVoidFile: File = localBinDir().child("init-void-host")
             val initVoidChrootFile: File = localBinDir().child("init-void-host-chroot")
+            val initArchFile: File = localBinDir().child("init-arch-host")
+            val initArchChrootFile: File = localBinDir().child("init-arch-host-chroot")
 
             val env = mutableListOf(
                 "PATH=${System.getenv("PATH")}:/sbin:${localBinDir().absolutePath}",
