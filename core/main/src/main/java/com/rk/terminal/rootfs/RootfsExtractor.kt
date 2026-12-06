@@ -67,6 +67,11 @@ object RootfsExtractor {
         var longLink: String? = null
         var paxName: String? = null
         var paxLink: String? = null
+        // Directory modes from tar must not be applied while extraction is
+        // still creating children. A read-only mode on /etc or a nested
+        // certificate directory would otherwise make later file writes fail
+        // with EACCES on Android. Restore the archived modes after all entries.
+        val directoryModes = linkedMapOf<File, Long>()
 
         while (readFully(input, header)) {
             if (isZeroBlock(header)) break
@@ -129,7 +134,7 @@ object RootfsExtractor {
             when (type) {
                 TYPE_DIRECTORY -> {
                     dest.mkdirs()
-                    chmod(dest, mode)
+                    directoryModes[dest] = mode
                     skip(input, size)
                 }
                 TYPE_REGULAR -> {
@@ -157,6 +162,13 @@ object RootfsExtractor {
             // Every payload is padded to a multiple of the block size.
             skipPadding(input, size)
         }
+
+        // Apply directory permissions deepest-first, after all children have
+        // been written. This preserves the archive's final modes without
+        // preventing extraction into directories marked read-only.
+        directoryModes.entries
+            .sortedByDescending { it.key.path.count { ch -> ch == File.separatorChar } }
+            .forEach { (directory, mode) -> chmod(directory, mode) }
     }
 
     private fun isZeroBlock(block: ByteArray): Boolean {
