@@ -66,12 +66,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
             )
             signingConfig = signingConfigs.getByName("release")
-            resValue("string","app_name","Wolfi Terminal")
+            resValue("string","app_name","终端")
         }
         debug{
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-DEBUG"
-            resValue("string","app_name","WolfiTerminal-Debug")
+            resValue("string","app_name","终端")
         }
     }
 
