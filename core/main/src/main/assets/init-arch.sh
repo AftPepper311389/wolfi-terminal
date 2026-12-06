@@ -13,7 +13,7 @@ if command -v pacman-key >/dev/null 2>&1 && [ ! -d /etc/pacman.d/gnupg ]; then
   pacman-key --init
   pacman-key --populate archlinuxarm
 fi
-if [ ! -s /etc/pacman.d/mirrorlist ]; then
+if [ -n "$DISTRO_MIRROR" ]; then\n  printf "Server = %s\\n" "$DISTRO_MIRROR" > /etc/pacman.d/mirrorlist\nfi\nif [ ! -s /etc/pacman.d/mirrorlist ]; then
   mkdir -p /etc/pacman.d
   printf 'Server = http://mirror.archlinuxarm.org/$arch/$repo\n' > /etc/pacman.d/mirrorlist
 fi
