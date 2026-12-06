@@ -29,7 +29,7 @@ object DistroRepo {
     fun fetchLatest(distro: Distro): Pair<String, String> {
         val assetName = assetNameForAbi(distro)
         if (distro == Distro.ARCH) {
-            return "archlinuxarm-latest" to "https://os.archlinuxarm.org/os/$assetName"
+            return "archlinuxarm-latest" to "http://os.archlinuxarm.org/os/$assetName"
         }
         val key = "$assetName:${Build.SUPPORTED_ABIS.firstOrNull().orEmpty()}"
         val now = System.currentTimeMillis()
@@ -61,7 +61,7 @@ object DistroRepo {
     /** SHA-256 for project releases; Arch Linux ARM publishes an MD5 sidecar. */
     fun fetchChecksum(tag: String, assetName: String): String {
         if (assetName.startsWith("ArchLinuxARM-")) {
-            val conn = (URL("https://os.archlinuxarm.org/os/$assetName.md5").openConnection() as HttpURLConnection).apply {
+            val conn = (URL("http://os.archlinuxarm.org/os/$assetName.md5").openConnection() as HttpURLConnection).apply {
                 setRequestProperty("User-Agent", "WolfiTerminal")
                 connectTimeout = 15000
                 readTimeout = 15000
