@@ -108,6 +108,13 @@ object Settings {
     fun setRootfsVersion(distro: Distro, value: String) =
         Preference.setString(key = distro.versionKey, value = value)
 
+    /** User-selected package mirror; blank means the distro default. */
+    fun getDistroMirror(distro: Distro): String =
+        Preference.getString(key = "mirror_${distro.id}", default = "")
+
+    fun setDistroMirror(distro: Distro, url: String) =
+        Preference.setString(key = "mirror_${distro.id}", value = url)
+
     /** Login shell for Linux sessions. bash by default, falls back to distro default if missing. */
     var login_shell
         get() = Preference.getString(key = "login_shell", default = "/bin/bash")
