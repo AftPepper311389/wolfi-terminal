@@ -171,7 +171,7 @@ object MkSession {
             // Early hint for plain chroot without any visible su: the init
             // script will fail at the first mount otherwise.
             if (!wantShevery && useChroot && !suVisible && pendingCommand == null &&
-                (workingMode == WorkingMode.ALPINE || workingMode == WorkingMode.WOLFI || workingMode == WorkingMode.DEBIAN || workingMode == WorkingMode.VOID)
+                (workingMode == WorkingMode.ALPINE || workingMode == WorkingMode.WOLFI || workingMode == WorkingMode.DEBIAN || workingMode == WorkingMode.VOID || workingMode == WorkingMode.ARCH)
             ) {
                 toast("No su visible to the app — chroot will fail; use Proot or Chroot (Shevery)")
             }
@@ -424,7 +424,7 @@ object MkSession {
                     env = null
                 )
             }
-        } else if (workingMode == WorkingMode.ALPINE || workingMode == WorkingMode.WOLFI || workingMode == WorkingMode.DEBIAN || workingMode == WorkingMode.VOID) {
+        } else if (workingMode == WorkingMode.ALPINE || workingMode == WorkingMode.WOLFI || workingMode == WorkingMode.DEBIAN || workingMode == WorkingMode.VOID || workingMode == WorkingMode.ARCH) {
             val execMode = Rootfs.execMode.value
             val wantSheveryScript = execMode == ExecMode.SHEVERY
             // One-shot script: rish when the manager grants root (chroot) or
