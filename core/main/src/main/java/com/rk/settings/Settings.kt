@@ -158,6 +158,11 @@ object Settings {
         get() = Preference.getBoolean(key = "blackText", default = false)
         set(value) = Preference.setBoolean(key = "blackText",value)
 
+    /** Optional terminal foreground color in #RRGGBB or #AARRGGBB form. Blank follows theme. */
+    var terminal_text_color
+        get() = Preference.getString(key = "terminal_text_color", default = "")
+        set(value) = Preference.setString(key = "terminal_text_color", value)
+
     var bell
         get() = Preference.getBoolean(key = "bell", default = false)
         set(value) = Preference.setBoolean(key = "bell",value)
