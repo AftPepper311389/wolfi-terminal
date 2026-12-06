@@ -218,6 +218,12 @@ fun DistroSetupScreen(
 
 /** The bundled rootfs asset for this device, e.g. "alpine-aarch64.tar.gz.rootfs". */
 private fun bundledAssetName(distro: Distro): String {
+    if (distro == Distro.ARCH) {
+        if ("arm64-v8a" !in Build.SUPPORTED_ABIS) {
+            throw RuntimeException("Arch Linux ARM requires an AArch64 / arm64 device.")
+        }
+        return "arch-aarch64.tar.gz.rootfs"
+    }
     val abis = Build.SUPPORTED_ABIS
     val abi = abis.firstOrNull { it in listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         ?: throw RuntimeException("Unsupported CPU architectures: ${abis.joinToString()}")
