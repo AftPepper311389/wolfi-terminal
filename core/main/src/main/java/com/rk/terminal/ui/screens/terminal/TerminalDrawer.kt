@@ -131,14 +131,17 @@ fun TerminalDrawer(
             AssistChip(
                 onClick = { navController.navigate(MainActivityRoutes.GitHubRepos.route) },
                 label = { Text("GitHub") },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                colors = AssistChipDefaults.assistChipColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = Settings.drawer_panel_alpha)
+                )
             )
 
             if (adbMode) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = Settings.drawer_panel_alpha)
                     )
                 ) {
                     Text(
