@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.rk.resources.strings
+import com.rk.settings.Settings
 import com.rk.terminal.root.SheveryManager
 import com.rk.terminal.service.SessionService
 import com.rk.terminal.ui.routes.MainActivityRoutes
@@ -52,7 +53,7 @@ fun TerminalDrawer(
 
     ModalDrawerSheet(
         modifier = Modifier.width(drawerWidth),
-        drawerContainerColor = MaterialTheme.colorScheme.background
+        drawerContainerColor = MaterialTheme.colorScheme.background.copy(alpha = Settings.drawer_panel_alpha)
     ) {
         Column(
             modifier = Modifier
@@ -312,8 +313,8 @@ fun SelectableCard(
 ) {
     val containerColor by animateColorAsState(
         targetValue = when {
-            selected -> MaterialTheme.colorScheme.primaryContainer
-            else -> MaterialTheme.colorScheme.surfaceContainerHigh
+            selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = Settings.drawer_panel_alpha)
+            else -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = Settings.drawer_panel_alpha)
         },
         label = "containerColor"
     )
