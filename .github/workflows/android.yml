@@ -89,6 +89,17 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Install requested launcher icon
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p core/main/src/main/res/drawable-nodpi
+          curl --fail --location --retry 4 --retry-all-errors \\
+            https://raw.githubusercontent.com/AftPepper311389/wolfi-terminal/main/icon.png \\
+            --output core/main/src/main/res/drawable-nodpi/app_launcher_icon.png
+          file core/main/src/main/res/drawable-nodpi/app_launcher_icon.png
+          test -s core/main/src/main/res/drawable-nodpi/app_launcher_icon.png
+
       - name: Download and verify full Arch Linux ARM rootfs
         shell: bash
         run: |
