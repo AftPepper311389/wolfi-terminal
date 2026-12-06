@@ -26,6 +26,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.viewinterop.AndroidView
+import android.widget.VideoView
+import android.net.Uri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.rk.components.compose.preferences.base.PreferenceGroup
@@ -85,7 +88,7 @@ fun TerminalScreen(
 
     LaunchedEffect(isDarkActive) {
         withContext(Dispatchers.IO) {
-            if (context.filesDir.child("background").exists().not()) {
+            if (context.filesDir.child("background.mp4").exists()) {\n                terminalViewModel.videoBackground = true\n                TerminalUtils.hasCustomBackground.value = true\n            } else if (context.filesDir.child("background").exists().not()) {\n                terminalViewModel.videoBackground = false
                 TerminalUtils.darkText.value = !isDarkActive
                 TerminalUtils.hasCustomBackground.value = false
             } else {
