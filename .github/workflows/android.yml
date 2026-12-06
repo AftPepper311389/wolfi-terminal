@@ -186,10 +186,8 @@ jobs:
     name: Publish Release
     runs-on: ubuntu-latest
     needs: [test, build-release]
-    # The gate. Success requires tests AND a built APK, which is the same
-    # guarantee the old `needs: test` provided — just without serialising
-    # the two jobs. On non-main branches build-release is skipped, so this
-    # job is skipped too.
+    # Only publish a GitHub Release from main. Feature branches still get
+    # the release-apk workflow artifact from build-release.
     if: always() && github.ref == 'refs/heads/main' && needs.test.result == 'success' && needs.build-release.result == 'success'
 
     steps:
