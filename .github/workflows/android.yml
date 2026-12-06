@@ -138,7 +138,7 @@ jobs:
           EOF
 
       - name: Build debug and release APKs
-        run: ./gradlew assembleDebug assembleRelease --parallel
+        run: ./gradlew assembleDebug assembleRelease --no-parallel --max-workers=2
 
       - name: Verify release APK signature uses the test key
         run: |
