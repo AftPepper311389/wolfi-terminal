@@ -58,10 +58,10 @@ class SettingsRepositoryTest {
 
     @Test
     fun `clamping on set`() {
-        SettingsRepository.setTerminalFontSizeSp(100f)
-        assertEquals(40f, SettingsRepository.getTerminalFontSizeSp(), 0.001f)
-        SettingsRepository.setTerminalFontSizeSp(1f)
-        assertEquals(6f, SettingsRepository.getTerminalFontSizeSp(), 0.001f)
+        SettingsRepository.setTerminalFontSizeSp(300f)
+        assertEquals(256f, SettingsRepository.getTerminalFontSizeSp(), 0.001f)
+        SettingsRepository.setTerminalFontSizeSp(0f)
+        assertEquals(1f, SettingsRepository.getTerminalFontSizeSp(), 0.001f)
     }
 
     @Test
