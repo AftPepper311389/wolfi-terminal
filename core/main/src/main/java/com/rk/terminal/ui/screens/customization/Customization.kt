@@ -121,6 +121,38 @@ fun Customization(
             VideoBackgroundSection(terminalViewModel)
         }
 
+        PreferenceGroup(heading = "Panel transparency") {
+            var drawerAlpha by remember { mutableFloatStateOf(Settings.drawer_panel_alpha) }
+            PreferenceTemplate(title = { Text("Sidebar transparency") }) {
+                Text("${(drawerAlpha * 100).toInt()}%")
+            }
+            PreferenceTemplate(title = {}) {
+                Slider(
+                    value = drawerAlpha,
+                    onValueChange = {
+                        drawerAlpha = it
+                        Settings.drawer_panel_alpha = it
+                    },
+                    valueRange = 0.10f..1f
+                )
+            }
+
+            var settingsAlpha by remember { mutableFloatStateOf(Settings.settings_panel_alpha) }
+            PreferenceTemplate(title = { Text("Settings screen transparency") }) {
+                Text("${(settingsAlpha * 100).toInt()}%")
+            }
+            PreferenceTemplate(title = {}) {
+                Slider(
+                    value = settingsAlpha,
+                    onValueChange = {
+                        settingsAlpha = it
+                        Settings.settings_panel_alpha = it
+                    },
+                    valueRange = 0.10f..1f
+                )
+            }
+        }
+
         PreferenceGroup {
             PreferenceTemplate(title = { Text(stringResource(strings.wallpaper_alpha)) }) {
                 Text(DecimalFormat("0.##").apply { roundingMode = RoundingMode.HALF_UP }.format(terminalViewModel.wallAlpha))
