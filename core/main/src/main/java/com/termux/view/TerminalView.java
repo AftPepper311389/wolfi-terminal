@@ -426,7 +426,18 @@ public final class TerminalView extends View {
                         }
                     }
 
-                    inputCodePoint(codePoint, ctrlHeld, false);
+                    // Android IMEs may commit CJK characters one code point at a time.
+                    // Do not route non-ASCII committed text through the key-event/code-point
+                    // path: write the Unicode string directly so the session encodes it as UTF-8.
+                    // That path also avoids turning UTF-8 bytes into shell-style octal escapes.
+                    if (codePoint > 0x7F && !ctrlHeld && !mClient.readControlKey() && !mClient.readAltKey()) {
+                        if (mTermSession != null) {
+                            String unicodeText = new String(Character.toChars(codePoint));
+                            mTermSession.write(unicodeText);
+                        }
+                    } else {
+                        inputCodePoint(codePoint, ctrlHeld, false);
+                    }
                 }
                 return;
             }
