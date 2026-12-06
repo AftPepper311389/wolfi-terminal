@@ -67,8 +67,31 @@ jobs:
           file app/src/main/res/drawable-nodpi/app_launcher_icon.png
           test -s app/src/main/res/drawable-nodpi/app_launcher_icon.png
 
-      - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --parallel --stacktrace
+      - name: Run unit tests (retry Maven Central rate limits)
+        shell: bash
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3 4; do
+            echo "Unit-test attempt ${attempt}/4"
+            set +e
+            ./gradlew testDebugUnitTest --no-parallel --max-workers=2 --stacktrace 2>&1 | tee /tmp/unit-tests.log
+            status=${PIPESTATUS[0]}
+            set -e
+            if [ "${status}" -eq 0 ]; then
+              exit 0
+            fi
+            if ! grep -Eqi 'HTTP[^[:cntrl:]]*429|status code 429|Too Many Requests' /tmp/unit-tests.log; then
+              echo "Failure was not an HTTP 429 dependency rate limit; stopping without retry."
+              exit "${status}"
+            fi
+            if [ "${attempt}" -eq 4 ]; then
+              echo "Maven Central still rate-limited after four attempts."
+              exit "${status}"
+            fi
+            delay=$((attempt * 45))
+            echo "Maven Central returned HTTP 429; waiting ${delay}s before retry."
+            sleep "${delay}"
+          done
 
       - name: Upload test reports
         if: failure()
