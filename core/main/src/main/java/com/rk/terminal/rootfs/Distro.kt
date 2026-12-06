@@ -19,7 +19,8 @@ enum class Distro(
     ALPINE("alpine", "Alpine", WorkingMode.ALPINE, "alpine_version"),
     WOLFI("wolfi", "Wolfi", WorkingMode.WOLFI, "wolfi_version"),
     DEBIAN("debian", "Debian", WorkingMode.DEBIAN, "debian_version"),
-    VOID("void", "Void", WorkingMode.VOID, "void_version");
+    VOID("void", "Void", WorkingMode.VOID, "void_version"),
+    ARCH("arch", "Arch Linux ARM", WorkingMode.ARCH, "arch_version");
 
     /** Tarball name inside the app's files dir. */
     val tarName: String get() = "$id.tar.gz"
