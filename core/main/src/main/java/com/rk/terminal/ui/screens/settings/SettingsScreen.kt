@@ -151,6 +151,13 @@ fun SettingsScreen(
         return
     }
 
+    val settingsBaseColors = MaterialTheme.colorScheme
+    MaterialTheme(
+        colorScheme = settingsBaseColors.copy(
+            background = settingsBaseColors.background.copy(alpha = Settings.settings_panel_alpha),
+            surfaceContainerHigh = settingsBaseColors.surfaceContainerHigh.copy(alpha = Settings.settings_panel_alpha)
+        )
+    ) {
     PreferenceLayout(
         label = stringResource(strings.settings),
         modifier = modifier,
@@ -533,6 +540,7 @@ fun SettingsScreen(
             )
             }
         }
+    }
     }
 }
 
