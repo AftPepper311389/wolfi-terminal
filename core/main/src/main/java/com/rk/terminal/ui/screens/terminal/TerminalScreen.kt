@@ -50,6 +50,7 @@ import com.rk.terminal.ui.screens.terminal.virtualkeys.VirtualKeysListener
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.max
 import kotlin.math.min
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -223,7 +224,7 @@ private fun BackgroundImage(viewModel: TerminalViewModel) {
         AndroidView(
             modifier = Modifier.fillMaxSize().alpha(viewModel.wallAlpha),
             factory = { ctx ->
-                CenterCropVideoTextureView(ctx).apply {
+                FitCenterVideoTextureView(ctx).apply {
                     setVideoFile(videoFile)
                 }
             },
@@ -249,7 +250,7 @@ private fun BackgroundImage(viewModel: TerminalViewModel) {
 }
 
 /**
- * TextureView-backed video surface that always center-crops to its actual measured bounds.
+ * TextureView-backed video surface that always fits the complete source frame inside its measured bounds.
  * Unlike VideoView, this does not allow the source aspect ratio to shrink the background view.
  */
 private class CenterCropVideoTextureView(context: android.content.Context) : TextureView(context),
@@ -297,7 +298,7 @@ private class CenterCropVideoTextureView(context: android.content.Context) : Tex
             }
             player.setOnPreparedListener {
                 prepared = true
-                updateCenterCrop()
+                updateFitCenter()
                 if (isAttachedToWindow) player.start()
             }
             player.setOnErrorListener { _, _, _ ->
