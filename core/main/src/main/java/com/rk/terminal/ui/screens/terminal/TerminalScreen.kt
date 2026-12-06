@@ -27,8 +27,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.viewinterop.AndroidView
-import android.widget.VideoView
 import android.net.Uri
+import android.graphics.Matrix
+import android.graphics.SurfaceTexture
+import android.view.Surface
+import android.view.TextureView
+import android.media.MediaPlayer
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.rk.components.compose.preferences.base.PreferenceGroup
@@ -219,20 +223,12 @@ private fun BackgroundImage(viewModel: TerminalViewModel) {
         AndroidView(
             modifier = Modifier.fillMaxSize().alpha(viewModel.wallAlpha),
             factory = { ctx ->
-                VideoView(ctx).apply {
-                    setVideoURI(Uri.fromFile(videoFile))
-                    setOnPreparedListener { player ->
-                        player.isLooping = true
-                        player.setVolume(0f, 0f)
-                        // Crop the source video to the AndroidView bounds instead of
-                        // letterboxing it at the video's original aspect ratio.
-                        player.setVideoScalingMode(android.media.MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING)
-                        start()
-                    }
+                CenterCropVideoTextureView(ctx).apply {
+                    setVideoFile(videoFile)
                 }
             },
-            update = { video -> if (!video.isPlaying) video.start() },
-            onRelease = { video -> video.stopPlayback() }
+            update = { video -> video.resumePlayback() },
+            onRelease = { video -> video.releasePlayback() }
         )
     } else {
         viewModel.bitmap?.let { bitmap ->
@@ -250,6 +246,114 @@ private fun BackgroundImage(viewModel: TerminalViewModel) {
             )
         }
     }
+}
+
+/**
+ * TextureView-backed video surface that always center-crops to its actual measured bounds.
+ * Unlike VideoView, this does not allow the source aspect ratio to shrink the background view.
+ */
+private class CenterCropVideoTextureView(context: android.content.Context) : TextureView(context),
+    TextureView.SurfaceTextureListener {
+
+    private var mediaPlayer: MediaPlayer? = null
+    private var videoSurface: Surface? = null
+    private var videoWidth = 0
+    private var videoHeight = 0
+    private var prepared = false
+    private var sourceFile: java.io.File? = null
+
+    init {
+        surfaceTextureListener = this
+        isOpaque = false
+    }
+
+    fun setVideoFile(file: java.io.File) {
+        sourceFile = file
+        if (isAvailable) surfaceTexture?.let(::startPlayer)
+    }
+
+    override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
+        sourceFile?.let { startPlayer(surface) }
+    }
+
+    private fun startPlayer(texture: SurfaceTexture) {
+        if (mediaPlayer != null) return
+        val file = sourceFile ?: return
+        if (!file.isFile || file.length() == 0L) return
+
+        val output = Surface(texture)
+        videoSurface = output
+        val player = MediaPlayer()
+        mediaPlayer = player
+        try {
+            player.setSurface(output)
+            player.setDataSource(file.absolutePath)
+            player.isLooping = true
+            player.setVolume(0f, 0f)
+            player.setOnVideoSizeChangedListener { _, width, height ->
+                videoWidth = width
+                videoHeight = height
+                updateCenterCrop()
+            }
+            player.setOnPreparedListener {
+                prepared = true
+                updateCenterCrop()
+                if (isAttachedToWindow) player.start()
+            }
+            player.setOnErrorListener { _, _, _ ->
+                prepared = false
+                true
+            }
+            player.prepareAsync()
+        } catch (_: Exception) {
+            releasePlayback()
+        }
+    }
+
+    private fun updateCenterCrop() {
+        if (videoWidth <= 0 || videoHeight <= 0 || width <= 0 || height <= 0) return
+        val scale = max(width.toFloat() / videoWidth, height.toFloat() / videoHeight)
+        val scaledWidth = videoWidth * scale
+        val scaledHeight = videoHeight * scale
+        val transform = Matrix().apply {
+            setScale(scale, scale)
+            postTranslate((width - scaledWidth) / 2f, (height - scaledHeight) / 2f)
+        }
+        setTransform(transform)
+        invalidate()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        updateCenterCrop()
+    }
+
+    fun resumePlayback() {
+        if (prepared && isAttachedToWindow) {
+            val player = mediaPlayer ?: return
+            if (!player.isPlaying) runCatching { player.start() }
+        }
+    }
+
+    fun releasePlayback() {
+        prepared = false
+        mediaPlayer?.runCatching { setOnPreparedListener(null); setOnVideoSizeChangedListener(null); stop() }
+        mediaPlayer?.release()
+        mediaPlayer = null
+        videoSurface?.release()
+        videoSurface = null
+    }
+
+    override fun onSurfaceTextureSizeChanged(surface: SurfaceTexture, width: Int, height: Int) {
+        updateCenterCrop()
+    }
+
+    override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
+        releasePlayback()
+        return true
+    }
+
+    override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
