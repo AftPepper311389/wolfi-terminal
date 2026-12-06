@@ -117,6 +117,7 @@ fun Customization(
 
         PreferenceGroup {
             BackgroundSection(terminalViewModel)
+            VideoBackgroundSection(terminalViewModel)
         }
 
         PreferenceGroup {
