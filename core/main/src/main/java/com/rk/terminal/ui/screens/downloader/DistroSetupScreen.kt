@@ -123,7 +123,7 @@ fun DistroSetupScreen(
                     withContext(Dispatchers.Main) { statusText = "Verifying $displayName download…" }
                     val assetName = DistroRepo.assetNameForAbi(distro)
                     val expectedChecksum = DistroRepo.fetchChecksum(tag, assetName)
-                    if (if (expectedChecksum.startsWith("md5:")) md5(partFile) != expectedChecksum.removePrefix("md5:") else sha256(partFile) != expectedChecksum) {
+                    val checksumMatches = if (expectedChecksum.startsWith("md5:")) {\n                        md5(partFile) == expectedChecksum.removePrefix("md5:")\n                    } else {\n                        sha256(partFile) == expectedChecksum\n                    }\n                    if (!checksumMatches) {
                         partFile.delete()
                         partTagFile.delete()
                         throw IllegalStateException("SHA-256 checksum verification failed")
