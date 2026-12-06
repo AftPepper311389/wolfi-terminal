@@ -24,6 +24,7 @@ import com.rk.terminal.root.isSuVisible
 import com.rk.terminal.core.WorkingMode
 import com.rk.terminal.rootfs.ExecMode
 import com.rk.terminal.rootfs.Rootfs
+import com.rk.terminal.rootfs.Distro
 import com.termux.terminal.TerminalEmulator
 import com.termux.terminal.TerminalSession
 import com.termux.terminal.TerminalSessionClient
@@ -284,6 +285,10 @@ object MkSession {
             }
 
             env.addAll(envVariables.map { "${it.key}=${it.value}" })
+            Distro.fromWorkingMode(workingMode)?.let { distro ->
+                val mirror = Settings.getDistroMirror(distro)
+                if (mirror.isNotBlank()) env.add("DISTRO_MIRROR=$mirror")
+            }
 
             localDir().child("stat").apply {
                 if (exists().not()) {
