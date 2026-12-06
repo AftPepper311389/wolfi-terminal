@@ -1,6 +1,6 @@
 # Wolfi Terminal
 
-A fast Material 3 terminal for Android with real Linux inside — Wolfi, Alpine, Debian, and Void, plus your Android shell. No root required.
+A fast Material 3 terminal for Android with real Linux inside — Wolfi, Alpine, Debian, Void, and official Arch Linux ARM (AArch64), plus your Android shell. No root required.
 
 [![Release](https://img.shields.io/github/v/release/leloush-x/wolfi-terminal?label=latest)](https://github.com/leloush-x/wolfi-terminal/releases/latest)
 [![Build](https://github.com/leloush-x/wolfi-terminal/actions/workflows/android.yml/badge.svg)](https://github.com/leloush-x/wolfi-terminal/actions/workflows/android.yml)
@@ -40,9 +40,12 @@ Every non-main branch push runs unit tests and builds debug plus test-key-signed
 | Alpine | musl, `apk` — small and quick | Bundled in the APK, set up automatically | `root@reterm` |
 | Debian | glibc, `apt` | On-demand download from Settings | `root@redebian` |
 | Void | glibc, `xbps` | On-demand download from Settings | `root@revoid` |
+| Arch Linux ARM | AArch64, `pacman` | Official Arch Linux ARM rootfs, on-demand download | `root@rearch` |
 | Android | Your phone's own shell | Built in, nothing to install | host prompt |
 
 Wolfi, Debian, and Void rootfs builds come from [wolfi-os-rootfs](https://github.com/leloush-x/wolfi-os-rootfs) and are fetched as `<distro>-rootfs-aarch64.tar.gz` / `<distro>-rootfs-x86_64.tar.gz` for the newest GitHub release. The app picks the right one for your device.
+
+Arch Linux ARM uses the official AArch64 multi-platform rootfs from Arch Linux ARM. It is available on 64-bit ARM devices only.
 
 > 32-bit ARM? Stick with Alpine. Wolfi / Debian / Void only ship arm64 and x86_64 builds.
 
@@ -67,7 +70,7 @@ Switching distros later: **Settings → Default Working Mode**, or long-press / 
 
 **Keys and shortcuts for a phone keyboard.** An extra keys row on top of the system keyboard, editable as JSON. Plus remappable hardware-keyboard shortcuts for paste, new/close session, and prev/next session.
 
-**Make it yours.** System-following dark/light theme, AMOLED black, Monet dynamic colors on Android 12+, a set of built-in accent palettes (Catppuccin default), custom TTF font, background image with blur, and per-session background dimming.
+**Make it yours.** System-following dark/light theme, AMOLED black, Monet dynamic colors on Android 12+, a set of built-in accent palettes (Catppuccin default), custom TTF font, background image or looping muted video, blur, and per-session background dimming. Package mirrors can be manually selected or speed-tested from Settings, with automatic fastest-source selection and retesting.
 
 **GitHub built in.** Sign in with a username + token (stored locally) to list your repos, or just paste any repo URL — no sign-in needed. One tap clones straight into the live session, or copies the `git clone` command if no session is open.
 
@@ -106,10 +109,10 @@ If you file a root bug, say which manager you use, what uid it reports, and whic
 ## Customization and settings tour
 
 - **Appearance:** follow-system / light / dark, AMOLED, Monet on Android 12+, accent palette picker.
-- **Terminal:** font size (6-40 sp, live, pinch-to-zoom), custom `.ttf`, background image + blur, extra keys editor, shortcut remapping.
+- **Terminal:** font size (6-40 sp, live, pinch-to-zoom), custom `.ttf`, background image or muted looping video + blur, extra keys editor, shortcut remapping.
 - **Voice input:** optional, off by default. Keyboard mic or in-app mic; text is inserted at the cursor without submitting. Settings > Voice input.
 - **Sessions:** default distro or default custom session, custom session manager, login shell path.
-- **Distro updates:** per-distro version row with “check for update”, download progress, and restart reminder.
+- **Distro updates:** per-distro version row with “check for update”, download progress, and restart reminder. Package mirror settings include automatic throughput testing, manual selection, and retesting.
 - **Storage:** full-storage permission prompt (needed for `/sdcard` access) with an option to dismiss it if you know what you are doing.
 
 Window and session labels always show the mode — `main(alpine)`, `main(wolfi)`, `main(debian)`, `main(void)`, `main(android)` — so you know which box you are typing in.
