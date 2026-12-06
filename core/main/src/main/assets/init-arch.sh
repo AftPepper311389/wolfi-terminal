@@ -6,21 +6,18 @@ export HOME=/root
 [ -s /etc/hosts ] || printf '127.0.0.1 localhost\n::1 localhost ip6-localhost\n' > /etc/hosts
 [ -f /linkerconfig/ld.config.txt ] || { mkdir -p /linkerconfig; : > /linkerconfig/ld.config.txt; }
 export PS1='\[\033[1;32m\]\u@rearch\[\033[0m\]:\[\033[1;34m\]\w\[\033[0m\]# '
-if [ -f /etc/profile ]; then . /etc/profile; fi
-if [ -f /root/.bashrc ]; then . /root/.bashrc; fi
-# Arch Linux ARM's official bootstrap key; initialize only once.
-if command -v pacman-key >/dev/null 2>&1 && [ ! -d /etc/pacman.d/gnupg ]; then
-  pacman-key --init
-  pacman-key --populate archlinuxarm
-fi
 mkdir -p /etc/pacman.d
 if [ -n "$DISTRO_MIRROR" ]; then
-  printf "Server = %s\\n" "$DISTRO_MIRROR" > /etc/pacman.d/mirrorlist
+  printf 'Server = %s\n' "$DISTRO_MIRROR" > /etc/pacman.d/mirrorlist
 fi
 if [ ! -s /etc/pacman.d/mirrorlist ]; then
-  mkdir -p /etc/pacman.d
   printf 'Server = http://mirror.archlinuxarm.org/$arch/$repo\n' > /etc/pacman.d/mirrorlist
 fi
+if command -v pacman-key >/dev/null 2>&1; then
+  if [ ! -s /etc/pacman.d/gnupg/pubring.gpg ]; then pacman-key --init; fi
+  pacman-key --populate archlinuxarm || true
+fi
+if [ -f /etc/profile ]; then . /etc/profile; fi
 if [ "$#" -eq 0 ]; then
   cd "$HOME"
   : "${LOGIN_SHELL:=/bin/bash}"
