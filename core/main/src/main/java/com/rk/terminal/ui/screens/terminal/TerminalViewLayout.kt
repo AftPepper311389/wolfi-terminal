@@ -42,8 +42,12 @@ fun TerminalViewLayout(
         AndroidView(
             factory = { ctx ->
                 TerminalView(ctx, null).apply {
+                    // Load the saved font size before initializing the gesture baseline.
+                    SettingsRepository.init(ctx)
                     viewModel.setTerminalView(this)
-                    setTextSize(dpToPx(SettingsRepository.getTerminalFontSizeSp(), ctx))
+                    val savedFontSize = SettingsRepository.getTerminalFontSizeSp()
+                    setTextSize(dpToPx(savedFontSize, ctx))
+                    setScaleFactor(savedFontSize)
                     setBackgroundColor(android.graphics.Color.TRANSPARENT)
 
                     val client = TerminalBackEnd(this, mainActivity)
