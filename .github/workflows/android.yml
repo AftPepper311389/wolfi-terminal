@@ -22,7 +22,7 @@ permissions:
 # One run per branch: a newer push supersedes the previous one instead of
 # queueing behind it and racing it for the rolling release.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
