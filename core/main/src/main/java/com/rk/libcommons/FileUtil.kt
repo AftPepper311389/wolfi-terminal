@@ -118,3 +118,11 @@ fun Context.getFileNameFromUri(uri: Uri): String? {
     }
     return null
 }
+
+fun Context.archDir(): File {
+    return localDir().child("arch").also { if (!it.exists()) it.mkdirs() }
+}
+
+fun Context.archHomeDir(): File {
+    return archDir().child("root").also { if (!it.exists()) it.mkdirs() }
+}
