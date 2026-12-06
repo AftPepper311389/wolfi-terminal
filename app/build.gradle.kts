@@ -80,8 +80,8 @@ android {
         applicationId = "com.wolfi.terminal"
         minSdk = 26
         targetSdk = 37
-        versionCode = 17
-        versionName = "1.3.6"
+        versionCode = 18
+        versionName = "1.3.7"
         vectorDrawables {
             useSupportLibrary = true
         }
